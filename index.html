@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Special For Acca</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Montserrat:wght@200;400&family=Playfair+Display:italic,wght@700&display=swap');
+
+        :root {
+            --primary-pink: #ff4d6d;
+            --soft-pink: #ff80ab;
+            --premium-dark: #0a0506;
+        }
+
+        body, html {
+            margin: 0; padding: 0; width: 100%; height: 100%;
+            background-color: var(--premium-dark);
+            color: white; overflow: hidden;
+            font-family: 'Montserrat', sans-serif;
+            display: flex; justify-content: center; align-items: center;
+        }
+
+        /* --- Background Premium --- */
+        .bg-gradient {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: radial-gradient(circle at 50% 50%, #1a0a0d 0%, #000 100%);
+            z-index: 0;
+        }
+
+        canvas { position: absolute; top: 0; left: 0; z-index: 2; pointer-events: none; }
+
+        /* --- Layar Awal (Glassmorphism) --- */
+        #start-screen {
+            position: fixed; inset: 0; z-index: 100;
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            transition: all 1.5s cubic-bezier(0.19, 1, 0.22, 1);
+            background: rgba(0,0,0,0.85);
+            backdrop-filter: blur(15px);
+        }
+
+        .envelope-wrapper {
+            position: relative; cursor: pointer;
+            transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        
+        .envelope-wrapper:hover { transform: scale(1.1); }
+        .envelope-icon { font-size: 80px; filter: drop-shadow(0 0 30px var(--primary-pink)); }
+        .heart-badge {
+            position: absolute; top: 35%; left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 30px; animation: pulse 1.5s infinite;
+        }
+
+        /* --- Loading Bar --- */
+        #loading-container { display: none; text-align: center; margin-top: 30px; width: 200px; }
+        .loader-text { font-family: 'Cinzel'; font-size: 0.8rem; letter-spacing: 4px; color: var(--soft-pink); margin-bottom: 10px; }
+        #progress-bar { width: 100%; height: 2px; background: rgba(255,255,255,0.1); overflow: hidden; }
+        #progress-fill { width: 0%; height: 100%; background: var(--primary-pink); box-shadow: 0 0 15px var(--primary-pink); }
+
+        /* --- Konten Utama --- */
+        #main-content { 
+            text-align: center; z-index: 10; display: none; opacity: 0; 
+            transform: translateY(20px); transition: all 2.5s ease;
+        }
+
+        h1 { 
+            font-family: 'Cinzel', serif; font-size: clamp(1.5rem, 6vw, 3rem); 
+            margin: 0; letter-spacing: 12px; font-weight: 700;
+            background: linear-gradient(to bottom, #fff 0%, #ffc1cc 100%);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+        }
+
+        /* --- Floating Text (Kecil & Elegant) --- */
+        .random-text {
+            position: absolute; font-family: 'Montserrat', sans-serif;
+            color: var(--soft-pink); pointer-events: none; opacity: 0;
+            transition: opacity 2s ease, transform 4.5s linear; z-index: 5;
+            font-size: 0.75rem; letter-spacing: 1px; font-weight: 200;
+            white-space: nowrap;
+        }
+
+        @keyframes pulse { 0%, 100% { transform: translate(-50%, -50%) scale(1); } 50% { transform: translate(-50%, -50%) scale(1.2); } }
+
+        #yt-player { position: fixed; top: -1000px; visibility: hidden; }
+    </style>
+</head>
+<body>
+
+    <div class="bg-gradient"></div>
+    <canvas id="canvas"></canvas>
+    <div id="yt-player"></div>
+
+    <div id="start-screen">
+        <div class="envelope-wrapper" id="envelope-btn" onclick="initiateExperience()">
+            <div class="envelope-icon">✉</div>
+            <div class="heart-badge">❤</div>
+        </div>
+        <div id="loading-container">
+            <div class="loader-text" id="percent">0%</div>
+            <div id="progress-bar"><div id="progress-fill"></div></div>
+        </div>
+    </div>
+
+    <div id="main-content">
+        <p style="letter-spacing: 5px; font-size: 10px; opacity: 0.5; margin-bottom: 20px;">FOR YOU, ACCA</p>
+        <h1>SELAMAT TIDUR<br>CANTIKKU</h1>
+        <div style="margin-top: 35px; font-size: 8px; opacity: 0.3; letter-spacing: 2px;">
+            AJII❤❤ACAA
+        </div>
+    </div>
+
+    <script>
+        let player, isStarted = false, hasEnded = false;
+
+        // 1. Load YouTube API
+        var tag = document.createElement('script');
+        tag.src = "https://www.youtube.com/iframe_api";
+        var firstScriptTag = document.getElementsByTagName('script')[0];
+        firstScriptTag.parentNode.insertBefore(tag, firstScriptTag);
+
+        function onYouTubeIframeAPIReady() {
+            player = new YT.Player('yt-player', {
+                videoId: 'OF6GLq2dLmE', 
+                playerVars: {
+                    'start': 17,     
+                    'end': 90,       
+                    'controls': 0,
+                    'disablekb': 1,
+                    'rel': 0
+                },
+                events: {
+                    'onStateChange': (e) => { if (e.data === YT.PlayerState.ENDED) runClosing(); }
+                }
+            });
+        }
+
+        // 2. Fungsi Utama saat Klik Amplop
+        function initiateExperience() {
+            document.getElementById('envelope-btn').style.pointerEvents = 'none';
+            document.getElementById('envelope-btn').style.opacity = '0';
+            document.getElementById('loading-container').style.display = 'block';
+            
+            // PAKSA PLAY LAGU
+            if(player) {
+                player.unMute();
+                player.setVolume(100);
+                player.playVideo();
+            }
+
+            let p = 0;
+            let interval = setInterval(() => {
+                p += 1;
+                document.getElementById('progress-fill').style.width = p + '%';
+                document.getElementById('percent').innerText = p + '%';
+                if (p >= 100) {
+                    clearInterval(interval);
+                    transitionToMain();
+                }
+            }, 50);
+        }
+
+        function transitionToMain() {
+            const ss = document.getElementById('start-screen');
+            ss.style.opacity = '0';
+            setTimeout(() => {
+                ss.style.display = 'none';
+                const main = document.getElementById('main-content');
+                main.style.display = 'block';
+                setTimeout(() => { 
+                    main.style.opacity = '1'; 
+                    main.style.transform = 'translateY(0)';
+                }, 100);
+                isStarted = true;
+                // Mulai munculkan teks setiap 2.5 detik agar tidak bertumpuk
+                setInterval(spawnPremiumText, 2500);
+            }, 1000);
+        }
+
+        // 3. Teks Melayang Acak (Kecil & Elegant)
+        function spawnPremiumText() {
+            if(hasEnded || !isStarted) return;
+            const phrases = [
+                "Mimpi indah ya...", "I love you always", "My Eternity", 
+                "Acca ❤️", "Istirahatlah", "Sweet Dreams", "Jangan lupa berdoa",
+                "Kamu duniaku", "Rindu ini milikmu", "Tidur yang nyenyak"
+            ];
+            const txt = document.createElement('div');
+            txt.className = 'random-text';
+            txt.innerText = phrases[Math.floor(Math.random() * phrases.length)];
+            
+            // Logika posisi agar tidak menabrak judul tengah
+            const x = Math.random() * (window.innerWidth - 120);
+            const y = Math.random() > 0.5 
+                ? (Math.random() * 0.25) * window.innerHeight // Area Atas
+                : (Math.random() * 0.25 + 0.7) * window.innerHeight; // Area Bawah
+            
+            txt.style.left = x + 'px';
+            txt.style.top = y + 'px';
+            document.body.appendChild(txt);
+
+            setTimeout(() => { 
+                txt.style.opacity = '0.6'; 
+                txt.style.transform = 'translateY(-40px)';
+            }, 100);
+
+            // Hilang setelah 5 detik
+            setTimeout(() => { 
+                txt.style.opacity = '0'; 
+                setTimeout(() => txt.remove(), 2000);
+            }, 5000);
+        }
+
+        function runClosing() {
+            hasEnded = true;
+            const main = document.getElementById('main-content');
+            main.style.opacity = '0';
+            document.querySelectorAll('.random-text').forEach(t => t.remove());
+
+            setTimeout(() => {
+                main.innerHTML = `
+                    <h1 style="font-size: 2rem;">WAKTUNYA ISTIRAHAT.</h1>
+                    <p style="opacity:0.5; font-size: 11px; margin-top: 10px;">Sampai jumpa di mimpi, Acca.</p>
+                `;
+                main.style.opacity = '1';
+            }, 2000);
+        }
+
+        // 4. Efek Bokeh Premium
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        let bokehArray = [];
+
+        function init() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+        window.addEventListener('resize', init); init();
+
+        class Bokeh {
+            constructor() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.size = Math.random() * 8 + 2;
+                this.speedY = Math.random() * 0.4 + 0.1;
+                this.alpha = Math.random() * 0.3;
+            }
+            update() {
+                this.y -= this.speedY;
+                if (this.y < -20) this.y = canvas.height + 20;
+            }
+            draw() {
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(255, 77, 109, ${this.alpha})`;
+                ctx.fill();
+            }
+        }
+
+        for(let i=0; i<35; i++) bokehArray.push(new Bokeh());
+
+        function animate() {
+            ctx.clearRect(0,0, canvas.width, canvas.height);
+            bokehArray.forEach(p => { p.update(); p.draw(); });
+            requestAnimationFrame(animate);
+        }
+        animate();
+    </script>
+</body>
+</html>
